@@ -30,16 +30,24 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 input{font:inherit;color:inherit}
 .hidden{display:none!important}
+/* espacements sans "gap" (non géré avant iOS 14.5) */
+.top>*+*,.preset>*+*,.row>*+*{margin-left:12px}
+.stepper>*+*{margin-left:6px}
+.btns>*+*{margin-left:10px}
+.fab svg{margin-right:8px}
+.run .counts>*+*{margin-left:28px}
+.run .controls button{margin:0 11px}
+[data-edit],#tapArea{cursor:pointer}
 
 /* ---------- Accueil ---------- */
 .home{max-width:640px;margin:0 auto;padding:16px 16px 120px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px}
 .top h1{font-family:var(--digits);font-weight:800;font-size:34px;letter-spacing:.5px;margin:0;text-transform:uppercase}
 .top h1 span{color:var(--accent)}
 .iconbtn{width:44px;height:44px;border-radius:12px;background:var(--panel);display:grid;place-items:center}
 .iconbtn svg{width:22px;height:22px}
 .card{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:12px}
-.preset{display:flex;align-items:center;gap:12px}
+.preset{display:flex;align-items:center}
 .preset .info{flex:1;min-width:0}
 .preset .name{font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preset .meta{color:var(--muted);font-size:14px;margin-top:4px}
@@ -49,16 +57,16 @@ input{font:inherit;color:inherit}
 .preset .edit{color:var(--muted);width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
 .section-title{color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:24px 4px 10px;font-weight:700}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--accent);color:var(--accent-ink);
-  font-weight:700;padding:16px 26px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:17px;display:flex;gap:8px;align-items:center}
+  font-weight:700;padding:16px 26px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:17px;display:flex;align-items:center}
 
 /* ---------- Éditeur ---------- */
-.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .lbl{flex:1;min-width:0}
 .row .lbl b{display:block;font-size:16px}
 .row .lbl small{color:var(--muted);font-size:13px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
-.stepper{display:flex;align-items:center;gap:6px}
+.stepper{display:flex;align-items:center}
 .stepper button{width:40px;height:40px;border-radius:10px;background:var(--panel2);font-size:22px;font-weight:700;display:grid;place-items:center}
 .stepper input{width:70px;text-align:center;background:transparent;border:0;font-family:var(--digits);font-weight:800;font-size:26px;padding:0}
 .stepper input:focus{outline:2px solid var(--accent);border-radius:8px}
@@ -66,7 +74,7 @@ input{font:inherit;color:inherit}
 .namefield:focus{outline:2px solid var(--accent)}
 .sumbar{display:flex;justify-content:space-between;align-items:baseline;margin:6px 4px 16px;color:var(--muted)}
 .sumbar b{font-family:var(--digits);font-size:30px;color:var(--ink)}
-.btns{display:flex;gap:10px;margin-top:8px}
+.btns{display:flex;margin-top:8px}
 .btn{flex:1;padding:16px;border-radius:14px;background:var(--panel2);font-weight:700;font-size:16px}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .btn.danger{color:#FF7A6B}
@@ -76,7 +84,7 @@ input{font:inherit;color:inherit}
 .toggle[aria-checked="true"]::after{transform:translateX(20px);background:var(--accent-ink)}
 
 /* ---------- Écran de course ---------- */
-.run{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--phase);color:#0B0F0D;
+.run{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:var(--phase);color:#0B0F0D;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   transition:background .25s;user-select:none;-webkit-user-select:none;overflow:hidden}
 .run[data-phase="prepare"]{--phase:var(--c-prepare)}
@@ -85,16 +93,16 @@ input{font:inherit;color:inherit}
 .run[data-phase="setrest"]{--phase:var(--c-setrest)}
 .run[data-phase="cooldown"]{--phase:var(--c-cool)}
 .run[data-phase="done"]{--phase:var(--c-done)}
-.run .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
+.run .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
 .run .bar .iconbtn{background:rgba(0,0,0,.12)}
 .run .elapsed{font-family:var(--digits);font-weight:800;font-size:22px;text-align:center;line-height:1.1}
 .run .elapsed small{display:block;font-family:var(--text);font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.65}
 .run .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;position:relative}
-.run .phase{font-family:var(--digits);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:clamp(28px,8vw,56px)}
-.run .clock{font-family:var(--digits);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;font-size:min(34vw,44vh);letter-spacing:-2px}
-.run .counts{display:flex;gap:28px;margin-top:6px;font-weight:700}
+.run .phase{font-family:var(--digits);font-weight:800;text-transform:uppercase;letter-spacing:2px;font-size:34px;font-size:clamp(28px,8vw,56px)}
+.run .clock{font-family:var(--digits);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;font-size:30vw;font-size:min(34vw,44vh);letter-spacing:-2px}
+.run .counts{display:flex;margin-top:6px;font-weight:700}
 .run .counts div{text-align:center}
-.run .counts b{display:block;font-family:var(--digits);font-size:clamp(30px,8vw,48px);line-height:1}
+.run .counts b{display:block;font-family:var(--digits);font-size:32px;font-size:clamp(30px,8vw,48px);line-height:1}
 .run .counts small{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
 .run .progress{height:8px;background:rgba(0,0,0,.15);margin:0 16px;border-radius:999px;overflow:hidden}
 .run .progress i{display:block;height:100%;width:0;background:#0B0F0D;border-radius:999px}
@@ -102,7 +110,7 @@ input{font:inherit;color:inherit}
 .run .next small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.7;font-weight:700}
 .run .next b{font-family:var(--digits);font-size:28px;text-transform:uppercase}
 .run .next .t{font-family:var(--digits);font-weight:800;font-size:28px}
-.run .controls{display:flex;justify-content:center;align-items:center;gap:22px;padding:16px}
+.run .controls{display:flex;justify-content:center;align-items:center;padding:16px}
 .run .controls button{width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.14);display:grid;place-items:center}
 .run .controls button svg{width:26px;height:26px}
 .run .controls .big{width:84px;height:84px;background:#0B0F0D;color:var(--phase)}
@@ -118,11 +126,12 @@ input{font:inherit;color:inherit}
   .run .bar{position:absolute;top:0;left:0;right:0;z-index:2;padding-top:max(10px,env(safe-area-inset-top))}
   .run .main{flex:1;padding-top:30px}
   .run .phase{font-size:9vh}
-  .run .clock{font-size:min(52vh,24vw)}
-  .run .side{width:min(260px,32vw);display:flex;flex-direction:column;justify-content:center;background:rgba(0,0,0,.1);padding-top:56px}
+  .run .clock{font-size:50vh;font-size:min(52vh,24vw)}
+  .run .side{width:32vw;max-width:260px;display:flex;flex-direction:column;justify-content:center;background:rgba(0,0,0,.1);padding-top:56px}
   .run .progress{margin:0 14px}
   .run .next{margin:12px 14px 0}
-  .run .controls{flex-wrap:wrap;gap:12px}
+  .run .controls{flex-wrap:wrap}
+  .run .controls button{margin:6px}
   .run .controls button{width:52px;height:52px}
   .run .controls .big{width:68px;height:68px}
 }
@@ -139,7 +148,7 @@ input{font:inherit;color:inherit}
     </button>
   </div>
   <div id="presetList"></div>
-  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:24px">Version 3</p>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:24px">Version 4</p>
   <button class="fab" id="newBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau minuteur</button>
 </section>
 
@@ -215,7 +224,7 @@ const DEFAULTS = [
   {id:'circuit', name:'Circuit 3 séries', prepare:10, work:45, rest:15, rounds:6, sets:3, setRest:90, cooldown:60},
   {id:'gainage', name:'Gainage', prepare:5, work:30, rest:15, rounds:5, sets:1, setRest:60, cooldown:0},
 ];
-let presets = store.get('mt.presets', null) || DEFAULTS.map(p => ({...p}));
+let presets = store.get('mt.presets', null) || DEFAULTS.map(p => (Object.assign({}, p)));
 let settings = Object.assign({sound:true, voice:true, vibrate:true, beeps:3}, store.get('mt.settings', {}));
 const savePresets = () => store.set('mt.presets', presets);
 const saveSettings = () => store.set('mt.settings', settings);
@@ -296,7 +305,7 @@ const FIELDS = [
 let draft = null, draftIsNew = false;
 function openEditor(p){
   draftIsNew = !p;
-  draft = p ? {...p} : {id:uid(), name:'', prepare:10, work:30, rest:15, rounds:8, sets:1, setRest:60, cooldown:0};
+  draft = p ? Object.assign({}, p) : {id:uid(), name:'', prepare:10, work:30, rest:15, rounds:8, sets:1, setRest:60, cooldown:0};
   $('editTitle').textContent = p ? 'Modifier' : 'Nouveau';
   $('fName').value = draft.name;
   $('delBtn').classList.toggle('hidden', draftIsNew);
@@ -333,9 +342,10 @@ function bump(k, dir, step){
 }
 // appui long = répétition
 let holdT = null;
-$('fields').addEventListener('pointerdown', e => {
-  const b = e.target.closest('button[data-d]'); if(!b) return;
-  e.preventDefault();
+function holdStart(e){
+  const b = e.target.closest && e.target.closest('button[data-d]'); if(!b) return;
+  e.preventDefault(); // évite le double déclenchement tactile + souris et le zoom
+  clearTimeout(holdT);
   const k = b.closest('.row').dataset.k, d = +b.dataset.d;
   bump(k, d);
   let delay = 400, n = 0;
@@ -343,8 +353,12 @@ $('fields').addEventListener('pointerdown', e => {
   // appui long sur une durée : 1 s, puis 5 s, puis 15 s
   const rep = () => { n++; bump(k, d, isTime ? (n > 30 ? 15 : n > 10 ? 5 : 1) : 1); delay = Math.max(60, delay * .8); holdT = setTimeout(rep, delay); };
   holdT = setTimeout(rep, delay);
-});
-['pointerup','pointercancel','pointerleave'].forEach(ev => $('fields').addEventListener(ev, () => clearTimeout(holdT)));
+}
+const holdStop = () => clearTimeout(holdT);
+$('fields').addEventListener('touchstart', holdStart, {passive:false});
+$('fields').addEventListener('mousedown', holdStart);
+['touchend','touchcancel','mouseup','mouseleave'].forEach(ev => $('fields').addEventListener(ev, holdStop));
+window.addEventListener('blur', holdStop);
 $('fields').addEventListener('change', e => {
   const row = e.target.closest('.row'); if(!row) return;
   const f = FIELDS.find(x => x.k === row.dataset.k);
@@ -389,7 +403,7 @@ $('settingsList').addEventListener('click', e => {
   const b = e.target.closest('[data-b]');
   if(b){ settings.beeps = Math.min(10, Math.max(0, settings.beeps + +b.dataset.b)); saveSettings(); renderSettings(); return; }
   if(e.target.id === 'resetBtn' && confirm('Ajouter à nouveau les séances d\'exemple ?')){
-    DEFAULTS.forEach(d => { if(!presets.some(p => p.id === d.id)) presets.push({...d}); });
+    DEFAULTS.forEach(d => { if(!presets.some(p => p.id === d.id)) presets.push(Object.assign({}, d)); });
     savePresets(); renderHome(); alert('C\'est fait.');
   }
 });
@@ -411,7 +425,7 @@ function beep(freq, dur, vol = .5){
     o.type = 'square'; o.frequency.value = freq;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * .35, t + .01);
     g.gain.setValueAtTime(vol * .35, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02);
   }catch(e){}
 }
 let frVoice = null;
@@ -424,11 +438,26 @@ function say(text){
 const buzz = p => { if(settings.vibrate && navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} };
 
 /* ---------- Écran allumé ---------- */
-let wakeLock = null;
-async function keepAwake(on){
+let wakeLock = null, sleepVideo = null;
+// Téléphones récents : API « Wake Lock ». Anciens iPhone : petite vidéo muette en boucle,
+// qui empêche la mise en veille (elle doit être lancée par un appui de l'utilisateur).
+function keepAwake(on){
   try{
-    if(on && 'wakeLock' in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); }
-    if(!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+    if('wakeLock' in navigator){
+      if(on && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {});
+      if(!on && wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
+      return;
+    }
+    if(!sleepVideo){
+      sleepVideo = document.createElement('video');
+      sleepVideo.setAttribute('playsinline', ''); sleepVideo.setAttribute('webkit-playsinline', '');
+      sleepVideo.setAttribute('muted', ''); sleepVideo.muted = true; sleepVideo.loop = true;
+      sleepVideo.src = 'veille.mp4';
+      sleepVideo.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none';
+      document.body.appendChild(sleepVideo);
+    }
+    if(on){ const pr = sleepVideo.play(); if(pr && pr.catch) pr.catch(() => {}); }
+    else sleepVideo.pause();
   }catch(e){}
 }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && R && R.running) keepAwake(true); });

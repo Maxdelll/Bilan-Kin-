@@ -1,6 +1,6 @@
 // Cache hors ligne du minuteur. Changez VERSION après chaque mise à jour de index.html.
-const VERSION = 'minuteur-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'minuteur-v4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'veille.mp4'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
       fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }))));
     return;
   }
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || url.pathname.endsWith('.mp4')) return; // vidéo : Safari exige des réponses partielles
   e.respondWith(fetch(e.request, { cache: 'no-cache' })
     .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('index.html'))));
