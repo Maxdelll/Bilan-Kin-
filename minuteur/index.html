@@ -27,7 +27,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--text);overscroll-behavior:none}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;padding:0}
 input{font:inherit;color:inherit}
 .hidden{display:none!important}
 /* espacements sans "gap" (non géré avant iOS 14.5) */
@@ -135,6 +135,67 @@ input{font:inherit;color:inherit}
   .run .controls button{width:52px;height:52px}
   .run .controls .big{width:68px;height:68px}
 }
+/* ---------- Adaptation à la taille de l'écran ---------- */
+/* Téléphones étroits (iPhone 6/7/8/SE 2e gén. : 375 px) */
+@media (max-width:400px){
+  .home{padding:12px 12px 110px}
+  .top h1{font-size:28px}
+  .card{padding:12px 14px;border-radius:16px}
+  .preset>*+*{margin-left:10px}
+  .play{width:46px;height:46px}
+  .preset .name{font-size:17px}
+  .preset .meta{font-size:13px}
+  .preset .total{font-size:22px}
+  .preset .edit{width:34px}
+  .row{padding:10px 0}
+  .row>*+*{margin-left:10px}
+  .row .lbl b{font-size:15px}
+  .row .lbl small{font-size:12px}
+  .stepper button{width:38px;height:38px;font-size:20px}
+  .stepper input{width:60px;font-size:23px}
+  .stepper>*+*{margin-left:4px}
+  .sumbar b{font-size:26px}
+  .btn{padding:14px 10px;font-size:15px}
+  .run .controls button{width:54px;height:54px;margin:0 8px}
+  .run .controls .big{width:74px;height:74px}
+}
+/* Très petits écrans (iPhone 5/SE 1re gén. : 320 px) */
+@media (max-width:350px){
+  .top h1{font-size:24px}
+  .row .lbl small{display:none}
+  .dot{display:none}
+  .row>*+*{margin-left:0}
+  .stepper button{width:34px;height:34px}
+  .stepper input{width:54px;font-size:21px}
+  .preset .meta{font-size:12px}
+  .play{width:40px;height:40px}
+  .run .controls{padding:12px 4px}
+  .run .controls button{width:48px;height:48px;margin:0 5px}
+  .run .controls .big{width:66px;height:66px}
+  .run .counts>*+*{margin-left:18px}
+  .fab{padding:14px 20px;font-size:16px}
+}
+/* Écrans peu hauts en portrait (iPhone 5, SE, 6 avec barre Safari) */
+@media (orientation:portrait) and (max-height:620px){
+  .run .bar{padding:6px 12px}
+  .run .next{margin-top:8px;padding:8px 14px}
+  .run .next b,.run .next .t{font-size:22px}
+  .run .controls{padding:10px}
+}
+/* Tablettes et grands écrans */
+@media (min-width:700px){
+  .home{max-width:760px;padding:24px 24px 130px}
+  .top h1{font-size:42px}
+  .preset .name{font-size:21px}
+  .preset .meta{font-size:16px}
+  .preset .total{font-size:32px}
+  .row .lbl b{font-size:19px}
+  .row .lbl small{font-size:15px}
+  .stepper button{width:48px;height:48px}
+  .stepper input{width:88px;font-size:30px}
+  .run .next,.run .progress{max-width:720px;margin-left:auto;margin-right:auto}
+  .run .next{width:calc(100% - 32px)}
+}
 </style>
 </head>
 <body>
@@ -148,7 +209,7 @@ input{font:inherit;color:inherit}
     </button>
   </div>
   <div id="presetList"></div>
-  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:24px">Version 4</p>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:24px">Version 5</p>
   <button class="fab" id="newBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau minuteur</button>
 </section>
 
@@ -298,7 +359,7 @@ const FIELDS = [
   {k:'work', label:'Effort', hint:'Durée de travail', type:'time', color:'--c-work', step:1, min:1},
   {k:'rest', label:'Repos', hint:'Entre deux tours', type:'time', color:'--c-rest', step:1, min:0},
   {k:'rounds', label:'Tours', hint:'Effort + repos', type:'count', step:1, min:1},
-  {k:'sets', label:'Séries', hint:'Nombre de blocs de tours', type:'count', step:1, min:1},
+  {k:'sets', label:'Séries', hint:'Blocs de tours', type:'count', step:1, min:1},
   {k:'setRest', label:'Repos entre séries', hint:'Après chaque série', type:'time', color:'--c-setrest', step:1, min:0},
   {k:'cooldown', label:'Retour au calme', hint:'À la fin', type:'time', color:'--c-cool', step:1, min:0},
 ];
@@ -342,23 +403,35 @@ function bump(k, dir, step){
 }
 // appui long = répétition
 let holdT = null;
+// Un appui = 1 pas (événement « click », reconnu par tous les téléphones).
+// Appui long (plus d'une demi-seconde) = défilement, de plus en plus rapide.
+let holdN = 0, holdUsed = false;
+const stepBtn = e => e.target && e.target.closest ? e.target.closest('button[data-d]') : null;
+function holdStop(){ clearTimeout(holdT); holdT = null; }
 function holdStart(e){
-  const b = e.target.closest && e.target.closest('button[data-d]'); if(!b) return;
-  e.preventDefault(); // évite le double déclenchement tactile + souris et le zoom
-  clearTimeout(holdT);
+  const b = stepBtn(e); if(!b) return;
+  holdStop(); holdUsed = false; holdN = 0;
   const k = b.closest('.row').dataset.k, d = +b.dataset.d;
-  bump(k, d);
-  let delay = 400, n = 0;
   const isTime = FIELDS.find(x => x.k === k).type === 'time';
-  // appui long sur une durée : 1 s, puis 5 s, puis 15 s
-  const rep = () => { n++; bump(k, d, isTime ? (n > 30 ? 15 : n > 10 ? 5 : 1) : 1); delay = Math.max(60, delay * .8); holdT = setTimeout(rep, delay); };
-  holdT = setTimeout(rep, delay);
+  let delay = 180;
+  const rep = () => {
+    holdUsed = true; holdN++;
+    bump(k, d, isTime ? (holdN > 30 ? 15 : holdN > 10 ? 5 : 1) : 1);
+    delay = Math.max(60, delay * .9);
+    holdT = holdN < 400 ? setTimeout(rep, delay) : null; // sécurité : jamais sans fin
+  };
+  holdT = setTimeout(rep, 500);
 }
-const holdStop = () => clearTimeout(holdT);
-$('fields').addEventListener('touchstart', holdStart, {passive:false});
-$('fields').addEventListener('mousedown', holdStart);
-['touchend','touchcancel','mouseup','mouseleave'].forEach(ev => $('fields').addEventListener(ev, holdStop));
+$('fields').addEventListener('click', e => {
+  const b = stepBtn(e); if(!b) return;
+  if(holdUsed){ holdUsed = false; return; } // l'appui long a déjà fait le travail
+  bump(b.closest('.row').dataset.k, +b.dataset.d);
+});
+$('fields').addEventListener('touchstart', holdStart, {passive:true});
+$('fields').addEventListener('mousedown', e => { if(!('ontouchstart' in window)) holdStart(e); });
+['touchend','touchcancel','touchmove','mouseup','mouseleave'].forEach(ev => $('fields').addEventListener(ev, holdStop));
 window.addEventListener('blur', holdStop);
+document.addEventListener('visibilitychange', holdStop);
 $('fields').addEventListener('change', e => {
   const row = e.target.closest('.row'); if(!row) return;
   const f = FIELDS.find(x => x.k === row.dataset.k);
