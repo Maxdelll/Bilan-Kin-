@@ -280,7 +280,8 @@ select.pick{margin-bottom:6px;color:var(--accent);font-weight:700}
 .memo-sub{color:var(--muted);font-size:14px;margin-top:2px!important}
 .memo-note{margin-top:6px!important;color:var(--muted)}
 .chip.sm{min-height:34px;font-size:14px;padding:0 10px}
-#motifDlg{width:min(720px,94vw)}
+#motifDlg{width:min(720px,94vw);max-height:min(88vh,88dvh)}
+#motifDlg .dlg-actions,#setDlg .dlg-actions,#info .dlg-actions{position:sticky;bottom:-22px;background:var(--panel);padding:12px 0 4px;margin-bottom:-4px;border-top:1px solid var(--line)}
 #mt-list{margin-bottom:0}
 .mt-sec h3{font-size:15px;margin:16px 0 8px;color:var(--muted)}
 .mt-sec .chips{margin-bottom:0}
@@ -415,7 +416,7 @@ input.ang-in{cursor:pointer;caret-color:transparent}
   <h2>Pourquoi vient-il ?</h2>
   <div class="chips" id="mt-list"></div>
   <div id="mt-detail"></div>
-  <div class="dlg-actions"><button class="btn" data-act="mtCancel">Annuler</button><button class="btn primary" data-act="mtOk" id="mt-ok" disabled>Créer le bilan</button></div>
+  <div class="dlg-actions"><button class="btn" data-act="mtCancel">Annuler</button><button class="btn primary" data-act="mtOk" id="mt-ok">Créer le bilan</button></div>
 </dialog>
 
 <dialog id="angDlg">
@@ -500,7 +501,7 @@ input.ang-in{cursor:pointer;caret-color:transparent}
 </dialog>
 
 <script>
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 if (!window.claude) document.documentElement.classList.add('no-ai');
 const KEY_PLAIN = 'bilankine.v1', KEY_ENC = 'bilankine.enc', ITER = 310000;
 let S = { patients: [] };
@@ -852,6 +853,7 @@ function memoCard(p, edit) {
     <label class="f" style="margin-top:10px;display:block"><span>Note rapide</span><textarea data-pf="memo" rows="2" placeholder="Ex. : veut reprendre le tennis en mars">${esc(p.memo || '')}</textarea></label></div></div>`;
 }
 function patientView(p) {
+  p.docs = p.docs || []; p.bilans = p.bilans || []; p.seances = p.seances || [];
   const bs = p.bilans.slice().sort(byDate).reverse();
   const ss = sortedSeances(p).reverse();
   const has = bs.length > 0, prevu = seancesPrevues(p);
@@ -1462,8 +1464,7 @@ let mtSel = null;
 function openMotif() {
   mtSel = null;
   $('#mt-list').innerHTML = Object.keys(MOTIFS).map(k => `<button class="chip" data-act="mtPick" data-k="${esc(k)}">${k}</button>`).join('');
-  $('#mt-detail').innerHTML = '<p class="hint" style="margin:8px 0 0">Choisissez le motif : les mesures, tests et scores correspondants seront ajoutés au bilan.</p>';
-  $('#mt-ok').disabled = true;
+  $('#mt-detail').innerHTML = '<p class="hint" style="margin:8px 0 0">Choisissez le motif : les mesures, tests et scores correspondants seront ajoutés au bilan. Sans motif, le bilan est créé vide.</p>';
   $('#motifDlg').showModal();
 }
 function renderMotif() {
@@ -1627,7 +1628,7 @@ function savePDlg() {
   }
   if (!v.nom) { $('#pd-err').textContent = 'Indiquez au moins le nom du patient.'; $('#pd-nom').focus(); return; }
   if (d.dataset.id) { Object.assign(S.patients.find(p => p.id === d.dataset.id), v); }
-  else { const p = { id: uid(), ...v, bilans: [], seances: [] }; S.patients.push(p); ui.pid = p.id; ui.bid = null; ui.sid = null; }
+  else { const p = { id: uid(), ...v, bilans: [], seances: [], docs: [] }; S.patients.push(p); ui.pid = p.id; ui.bid = null; ui.sid = null; }
   d.close(); save(); renderSide(); renderMain();
 }
 
@@ -1813,13 +1814,12 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'newB': openMotif(); break;
-    case 'mtPick': { const k = t.dataset.k, m = MOTIFS[k]; mtSel = { motif: k, cote: mtSel ? mtSel.cote : '', j: new Set(m.j), m: new Set(m.m), t: new Set(m.t), s: new Set(m.s) }; renderMotif(); $('#mt-ok').disabled = false; break; }
+    case 'mtPick': { const k = t.dataset.k, m = MOTIFS[k]; mtSel = { motif: k, cote: mtSel ? mtSel.cote : '', j: new Set(m.j), m: new Set(m.m), t: new Set(m.t), s: new Set(m.s) }; renderMotif(); break; }
     case 'mtCote': mtSel.cote = mtSel.cote === t.dataset.c ? '' : t.dataset.c; renderMotif(); break;
     case 'mtToggle': { const g = mtSel[t.dataset.g], x = t.dataset.x; if (g.has(x)) g.delete(x); else g.add(x); t.classList.toggle('on', g.has(x)); break; }
     case 'mtCancel': $('#motifDlg').close(); break;
     case 'mtOk': {
-      if (!mtSel) break;
-      const nb = blank(); applyMotif(nb, mtSel); $('#motifDlg').close();
+      const nb = blank(); if (mtSel) applyMotif(nb, mtSel); $('#motifDlg').close();
       p.bilans.push(nb); save(); openView(() => { ui.bid = nb.id; ui.sid = null; ui.tab = 'anamnese'; suggCache = []; }); break;
     }
     case 'angStep': angSel.v += +t.dataset.d; drawAng(); break;
